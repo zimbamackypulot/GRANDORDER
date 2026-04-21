@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Compile Update="About Us.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Aircraft.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ArchiveForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="CheckSeat.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Home.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ManagePromos Form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Passenger.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ReservationMonitoring.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Reserve.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Sector.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Sign Up.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="TicketPrint.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="User.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+</Project>
