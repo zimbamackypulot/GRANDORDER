@@ -74,6 +74,12 @@ INSERT IGNORE INTO sector VALUES
     ('S003', 'Manila', 'Davao', 'Monday, Thursday, Sunday', 9800, 7200, 3200, 4500),
     ('S004', 'Davao', 'Manila', 'Tuesday, Friday, Sunday', 9800, 7200, 3200, 4500),
     ('S005', 'Manila', 'Boracay', 'Friday, Saturday, Sunday', 9000, 6500, 2800, 4000),
-    ('S006', 'Boracay', 'Manila', 'Friday, Saturday, Sunday', 9000, 6500, 2800, 4000);
+    ('S006', 'Boracay', 'Manila', 'Friday, Saturday, Sunday', 9000, 6500, 2800, 4000),
+    ('S007', 'Cebu', 'Davao', 'Monday, Wednesday, Friday', 8000, 5800, 2400, 3600),
+    ('S008', 'Davao', 'Cebu', 'Tuesday, Thursday, Saturday', 8000, 5800, 2400, 3600),
+    ('S009', 'Cebu', 'Boracay', 'Monday, Friday, Sunday', 7500, 5400, 2200, 3300),
+    ('S010', 'Boracay', 'Cebu', 'Monday, Friday, Sunday', 7500, 5400, 2200, 3300),
+    ('S011', 'Davao', 'Boracay', 'Wednesday, Saturday, Sunday', 9500, 6900, 3000, 4300),
+    ('S012', 'Boracay', 'Davao', 'Wednesday, Saturday, Sunday', 9500, 6900, 3000, 4300);
 
 INSERT IGNORE INTO promos VALUES ('Summer Sale', 10), ('Student Promo', 15);

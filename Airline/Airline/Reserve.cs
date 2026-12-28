@@ -239,8 +239,7 @@ namespace Airline
             cmbTo.Items.Clear();
 
             // Refill the combo boxes with domesticLocations
-            cmbFrom.Items.AddRange(domesticLocations.ToArray());
-            cmbTo.Items.AddRange(domesticLocations.ToArray());
+            cmbFrom.Items.AddRange(Cities("SELECT DISTINCT Source FROM sector ORDER BY Source"));
 
             // Reset selections
             cmbFrom.SelectedIndex = -1;
@@ -462,8 +461,7 @@ namespace Airline
             // Clear fields, including comboboxes
             cmbFrom.Items.Clear();
             cmbTo.Items.Clear();
-            cmbFrom.Items.AddRange(domesticLocations.ToArray());
-            cmbTo.Items.AddRange(domesticLocations.ToArray());
+            cmbFrom.Items.AddRange(Cities("SELECT DISTINCT Source FROM sector ORDER BY Source"));
             cmbPromos.SelectedIndex = -1;
             originalFare = 0;
             lastPassengerInfo = new Passenger.PassengerInfo { TotalAdults = 1 };
@@ -544,6 +542,26 @@ namespace Airline
 
 
 
+        /// <summary>City names from the routes table.</summary>
+        private static object[] Cities(string sql, string from = "")
+        {
+            var cities = new List<object>();
+            try
+            {
+                using var conn = new MySqlConnection(Db.ConnectionString);
+                conn.Open();
+                using var cmd = new MySqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@from", from);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) cities.Add(reader.GetString(0));
+            }
+            catch (MySqlException ex)
+            {
+                MessageBox.Show("Could not load the flights: " + ex.Message);
+            }
+            return [.. cities];
+        }
+
         private void cmbFrom_SelectedIndexChanged(object sender, EventArgs e)
         {
             string? selectedFrom = cmbFrom.SelectedItem?.ToString();
@@ -551,15 +569,10 @@ namespace Airline
             txtFare.Clear();
             ClearSeats();
 
-            // Clear and repopulate cmbTo excluding the selected cmbFrom value
+            // Only offer places that have a flight from the chosen city
             cmbTo.Items.Clear();
-            foreach (string location in domesticLocations)
-            {
-                if (location != selectedFrom)
-                {
-                    cmbTo.Items.Add(location);
-                }
-            }
+            if (selectedFrom != null)
+                cmbTo.Items.AddRange(Cities("SELECT DISTINCT Destination FROM sector WHERE Source = @from ORDER BY Destination", selectedFrom));
 
             // Optional: reset cmbTo selection
             cmbTo.SelectedIndex = -1;
