@@ -14,7 +14,7 @@ public class ForgotModel : PageModel
     {
         email = email?.Trim().ToLowerInvariant();
         // Say the same thing whether or not the account exists.
-        string token = "none";
+        string token = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
         try
         {
             if (Db.Rows("SELECT 1 AS x FROM users WHERE Email = @e", ("@e", email)).Count > 0)

@@ -1,6 +1,4 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Web.Data;
@@ -22,20 +20,26 @@ public class LoginModel : PageModel
     public async Task<IActionResult> OnPostAsync(string email, string password, string returnUrl)
     {
         Email = email?.Trim();
-        var user = Db.Rows("SELECT UserID, Email, ContactNumber, PasswordHash, Role FROM users WHERE Email = @e", ("@e", Email)).FirstOrDefault();
+        Email = Email?.ToLowerInvariant() ?? "";
+        string ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        if (Security.Locked(Email, ip))
+        {
+            Message = "Too many wrong passwords. Try again in 15 minutes, or use Forgot password.";
+            return Page();
+        }
+
+        var user = Db.Rows("SELECT Email, ContactNumber, PasswordHash, Role FROM users WHERE Email = @e", ("@e", Email)).FirstOrDefault();
+        // Hash even when there is no such account, so the answer takes about as long either way.
+        if (user == null) Passwords.Hash(password ?? "");
         if (user == null || !Passwords.Verify(password ?? "", user["PasswordHash"]))
         {
+            Security.Failed(Email, ip);
             Message = "Invalid email or password.";
             return Page();
         }
 
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.Name, user["Email"]),
-            new Claim("contact", user["ContactNumber"]),
-            new Claim(ClaimTypes.Role, user["Role"]),
-        ], CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        Security.Forgive(Email);
+        await HttpContext.SignInAsync(Security.Principal(user["Email"], user["ContactNumber"], user["Role"], user["PasswordHash"]));
 
         // only ever return to a page on this site
         return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : user["Role"] == "ADMIN" ? "/Admin" : "/MyBookings");

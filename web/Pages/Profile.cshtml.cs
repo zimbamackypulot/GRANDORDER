@@ -1,6 +1,4 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Web.Data;
@@ -27,21 +25,15 @@ public class ProfileModel : PageModel
 
         if (!Passwords.Verify(current ?? "", user["PasswordHash"])) Message = "The current password is wrong.";
         else if (FullName.Length is 0 or > 100 || Contact.Length is 0 or > 30) Message = "Fill in your name and contact number.";
-        else if (!string.IsNullOrEmpty(newPassword) && newPassword.Length < 6) Message = "Use 6 or more characters.";
+        else if (!string.IsNullOrEmpty(newPassword) && !Security.StrongEnough(newPassword)) Message = Security.PasswordRule;
         if (Message != null) return Page();
 
+        string hash = string.IsNullOrEmpty(newPassword) ? user["PasswordHash"] : Passwords.Hash(newPassword);
         Db.Run("UPDATE users SET FullName = @n, ContactNumber = @c, PasswordHash = @p WHERE Email = @e",
-            ("@n", FullName), ("@c", Contact), ("@e", User.Identity.Name),
-            ("@p", string.IsNullOrEmpty(newPassword) ? user["PasswordHash"] : Passwords.Hash(newPassword)));
+            ("@n", FullName), ("@c", Contact), ("@e", User.Identity.Name), ("@p", hash));
 
-        // the contact number is also kept in the login cookie
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.Name, User.Identity.Name),
-            new Claim("contact", Contact),
-            new Claim(ClaimTypes.Role, user["Role"]),
-        ], CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        // renew this login; any other login of the same account ends if the password changed
+        await HttpContext.SignInAsync(Security.Principal(User.Identity.Name, Contact, user["Role"], hash));
         return RedirectToPage(new { saved = true });
     }
 

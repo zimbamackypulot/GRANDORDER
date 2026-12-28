@@ -7,7 +7,7 @@
     @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
     <input type="hidden" name="token" value="@Model.Token" />
     <label>Code <input name="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
-    <label>New password (6 or more) <input name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
-    <label>Confirm new password <input name="confirm" type="password" required minlength="6" autocomplete="new-password" /></label>
+    <label>New password (8+, letters and numbers) <input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+    <label>Confirm new password <input name="confirm" type="password" required minlength="8" autocomplete="new-password" /></label>
     <button class="btn wide">Change Password</button>
 </form>

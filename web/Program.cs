@@ -23,7 +23,17 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Admin", "admin");
 });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => options.LoginPath = options.AccessDeniedPath = "/Login");
+    .AddCookie(options =>
+    {
+        options.LoginPath = options.AccessDeniedPath = "/Login";
+        options.Cookie.Name = "grandorder";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Secure on https
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+        options.SlidingExpiration = true;
+        options.Events.OnValidatePrincipal = Security.Validate;
+    });
 builder.Services.AddAuthorizationBuilder().AddPolicy("admin", policy => policy.RequireRole("ADMIN"));
 
 // The container's disk is thrown away, so the cookie keys live in the database.
@@ -36,9 +46,9 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = 429;
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
     {
-        string path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
+        string path = context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
         bool sensitive = HttpMethods.IsPost(context.Request.Method) &&
-                         (path is "/login" or "/register" or "/verify" or "/forgot" or "/reset" or "/assistant" or "/profile");
+                         (path is "/login" or "/register" or "/verify" or "/forgot" or "/reset" or "/assistant" or "/profile" or "/seats");
         if (!sensitive) return RateLimitPartition.GetNoLimiter("open");
         string ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return RateLimitPartition.GetFixedWindowLimiter(ip,
@@ -54,6 +64,7 @@ forwarded.KnownProxies.Clear();
 app.UseForwardedHeaders(forwarded);
 
 app.UseExceptionHandler("/Error");
+app.Use(Security.Headers);
 app.UseStaticFiles();
 app.UseRouting();
 app.UseRateLimiter();

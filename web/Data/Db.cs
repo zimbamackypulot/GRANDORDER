@@ -78,6 +78,9 @@ public static class Db
                           "Created DATETIME NOT NULL)").ExecuteNonQuery();
             Command(conn, "CREATE TABLE IF NOT EXISTS web_keys (Id INT AUTO_INCREMENT PRIMARY KEY, Xml TEXT NOT NULL)").ExecuteNonQuery();
 
+            Command(conn, "CREATE TABLE IF NOT EXISTS login_fails (Id INT AUTO_INCREMENT PRIMARY KEY, Email VARCHAR(150) NOT NULL, " +
+                          "Ip VARCHAR(45) NOT NULL, Created DATETIME NOT NULL, KEY (Email))").ExecuteNonQuery();
+
             using var column = Command(conn,
                 "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = @db " +
                 "AND table_name = 'reservation' AND column_name = 'CheckedIn'", ("@db", database));

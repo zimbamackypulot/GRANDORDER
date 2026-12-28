@@ -53,7 +53,7 @@
                     @foreach (var f in Model.Fields) { <td>@r[f.Name]</td> }
                     <td class="row">
                         <a class="btn small" asp-page="@ViewContext.RouteData.Values["page"]" asp-route-edit="@r[Model.Key]">Edit</a>
-                        <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Delete this record?')">
+                        <form method="post" asp-page-handler="Delete" data-confirm="Delete this record?">
                             <input type="hidden" name="id" value="@r[Model.Key]" />
                             <button class="btn danger">Delete</button>
                         </form>

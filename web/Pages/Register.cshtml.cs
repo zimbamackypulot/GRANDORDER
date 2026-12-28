@@ -25,8 +25,8 @@ public class RegisterModel : PageModel
             Message = "Please fill all fields.";
         else if (!Regex.IsMatch(Email ?? "", @"^(?=[^@]{6,30}@)[a-z0-9]+(\.[a-z0-9]+)*@gmail\.com$"))
             Message = "Please use a real Gmail address.";
-        else if ((password?.Length ?? 0) < 6)
-            Message = "The password needs at least 6 characters.";
+        else if (!Security.StrongEnough(password))
+            Message = Security.PasswordRule;
         else if (password != confirm)
             Message = "Passwords do not match.";
         else if (Db.Rows("SELECT 1 AS x FROM users WHERE Email = @e", ("@e", Email)).Count > 0)

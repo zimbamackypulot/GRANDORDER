@@ -6,7 +6,7 @@ namespace Web.Data
     public static class Passwords
     {
         private const string Prefix = "pbkdf2";
-        private const int Iterations = 100_000;
+        private const int Iterations = 600_000;
 
         public static string Hash(string password)
         {
