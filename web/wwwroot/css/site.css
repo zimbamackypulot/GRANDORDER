@@ -61,4 +61,12 @@ dd { margin: 0; font-weight: 700; }
 .btn.small { padding: 6px 14px; }
 .days { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink); font-weight: 400; }
 .days input { width: auto; }
+.menu { display: flex; flex-wrap: wrap; gap: 4px; }
+.drop { position: relative; }
+.drop > a { display: block; padding: 8px 14px; border-radius: 8px; }
+.drop:hover > a, .drop:focus-within > a { background: #ffffff1f; }
+.drop > div { display: none; position: absolute; top: 100%; left: 0; z-index: 10; min-width: 200px; background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px #0f172a33; }
+.drop:hover > div, .drop:focus-within > div { display: block; }
+.drop > div a { display: block; color: var(--ink); padding: 8px 12px; border-radius: 6px; }
+.drop > div a:hover { background: var(--bg); }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

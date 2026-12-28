@@ -1,0 +1,16 @@
+@page
+@model MilesModel
+@{ ViewData["Title"] = "Grand Miles"; }
+<div class="card medium">
+    <h1>Grand Miles</h1>
+    <p>You earn <strong>1 mile for every PHP 100</strong> of a confirmed booking.</p>
+    @if (Model.Miles == null)
+    {
+        <a class="btn" href="/Login?returnUrl=%2FMiles">Log in to see your miles</a>
+    }
+    else
+    {
+        <div class="stat"><span class="muted">Your miles</span><strong>@Model.Miles</strong></div>
+    }
+    <p class="muted">A demo feature of this project. Miles cannot be exchanged for anything yet.</p>
+</div>

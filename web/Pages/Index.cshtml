@@ -8,7 +8,7 @@
         <p>Search a route, pick your seat and print your ticket.</p>
         <a class="btn" href="/Book">Book a Flight →</a>
     </div>
-    <form class="card search" method="get">
+    <form id="search" class="card search" method="get">
         <h2>Find a flight</h2>
         <label>From
             <select name="from" required>
@@ -44,7 +44,7 @@
     </form>
 </section>
 
-<h2>Places to discover</h2>
+<h2 id="places">Places to discover</h2>
 <div class="grid four">
     @foreach (var spot in new[] { ("terraces", "Rice Terraces", "Mountain views of the north"), ("baguio", "Baguio", "Cool weather and Burnham Park"), ("vigan", "Vigan", "Old streets of Ilocos Sur"), ("laguna", "Laguna", "Riverside camping and nature") })
     {
@@ -56,7 +56,7 @@
     }
 </div>
 
-<div class="promos">
+<div id="promos" class="promos">
     <strong>PROMOS</strong>
     @foreach (var promo in Model.Promos)
     {

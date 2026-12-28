@@ -1,0 +1,25 @@
+@{
+    var menu = new (string Title, string Href, (string Text, string Href)[] Links)[]
+    {
+        ("Book", "/#search", [("Find a flight", "/#search"), ("Book a flight", "/Book")]),
+        ("Explore", "/#places", [("Places to discover", "/#places"), ("Promos", "/#promos")]),
+        ("Manage", "/MyBookings", [("My bookings", "/MyBookings"), ("Reset password", "/Forgot")]),
+        ("Prepare", "/Prepare", [("Before you fly", "/Prepare")]),
+        ("Grand Miles", "/Miles", [("My miles", "/Miles")]),
+        ("Help", "/Help", [("Questions and answers", "/Help")]),
+    };
+}
+<nav class="menu">
+    @foreach (var item in menu)
+    {
+        <div class="drop">
+            <a href="@item.Href">@item.Title</a>
+            <div>
+                @foreach (var link in item.Links)
+                {
+                    <a href="@link.Href">@link.Text</a>
+                }
+            </div>
+        </div>
+    }
+</nav>

@@ -9,6 +9,7 @@
 <body>
 <header class="nav">
     <a class="brand" href="/">✈ GRAND ORDER</a>
+    <partial name="_Menu" />
     <nav>
         @if (User.Identity?.IsAuthenticated == true)
         {
@@ -16,8 +17,6 @@
             {
                 <a href="/Admin">Admin</a>
             }
-            <a href="/Book">Book a Flight</a>
-            <a href="/MyBookings">My Bookings</a>
             <form method="post" asp-page="/Logout"><button class="btn light">Log Out</button></form>
         }
         else
