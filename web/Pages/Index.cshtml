@@ -1,0 +1,65 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Fly the Philippines"; }
+<section class="hero">
+    <div>
+        <h1>Fly the Philippines</h1>
+        <p class="accent">with Grand Order Airline</p>
+        <p>Search a route, pick your seat and print your ticket.</p>
+        <a class="btn" href="/Book">Book a Flight →</a>
+    </div>
+    <form class="card search" method="get">
+        <h2>Find a flight</h2>
+        <label>From
+            <select name="from" required>
+                <option value="">Choose</option>
+                @foreach (var city in Model.Routes.Select(r => r["Source"]).Distinct())
+                {
+                    <option selected="@(city == Model.From)">@city</option>
+                }
+            </select>
+        </label>
+        <label>To
+            <select name="to" required>
+                <option value="">Choose</option>
+                @foreach (var city in Model.Routes.Select(r => r["Destination"]).Distinct())
+                {
+                    <option selected="@(city == Model.To)">@city</option>
+                }
+            </select>
+        </label>
+        <button class="btn">Search</button>
+        @if (Model.Found != null)
+        {
+            <div class="result">
+                <strong>Flies: @Model.Found["Weekday"]</strong>
+                <span>Economy PHP @Model.Found["EconomyClassFare"] · Premium PHP @Model.Found["PremiumClassFare"]</span>
+                <span>Business PHP @Model.Found["BusinessClassFare"] · First PHP @Model.Found["FirstClassFare"]</span>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.From))
+        {
+            <p class="muted">No flight for that route.</p>
+        }
+    </form>
+</section>
+
+<h2>Places to discover</h2>
+<div class="grid four">
+    @foreach (var spot in new[] { ("terraces", "Rice Terraces", "Mountain views of the north"), ("baguio", "Baguio", "Cool weather and Burnham Park"), ("vigan", "Vigan", "Old streets of Ilocos Sur"), ("laguna", "Laguna", "Riverside camping and nature") })
+    {
+        <article class="card spot">
+            <img src="~/img/@(spot.Item1).jpg" alt="@spot.Item2" />
+            <h3>@spot.Item2</h3>
+            <p class="muted">@spot.Item3</p>
+        </article>
+    }
+</div>
+
+<div class="promos">
+    <strong>PROMOS</strong>
+    @foreach (var promo in Model.Promos)
+    {
+        <span>@promo["promo_name"]: @promo["discount"]% off</span>
+    }
+</div>

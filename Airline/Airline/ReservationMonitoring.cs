@@ -14,7 +14,7 @@ namespace Airline
     public partial class dgvReservationMonitoring : Form
     {
         private string selectedPNR = ""; // store selected record’s ID
-        string connectionString = "server=localhost;user id=root;password=;database=Airline;";
+        string connectionString = Db.ConnectionString;
         private List<string> domesticDestinations = new List<string>
         {
             "Manila", "Cebu","Baguio", "Davao", "Maconacon", "El Nido", "Batanes",
@@ -24,15 +24,41 @@ namespace Airline
         public dgvReservationMonitoring()
         {
             InitializeComponent();
+            dgvMonitoring.ReadOnly = true;
+            dgvMonitoring.AllowUserToAddRows = false;
+            dgvMonitoring.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             cmbStatusUpdate.Enabled = true;
             btnUpdate.Enabled = true;
             selectedPNR = "";
 
             this.Load += ReservationMonitoring_Load; // ← Needed if not done in Designerd);
+            var timer = new System.Windows.Forms.Timer { Interval = 10_000 };
+            timer.Tick += (s, e) => AutoRefresh(timer);
+            timer.Start();
+            Disposed += (s, e) => timer.Dispose();
+            Modern.Apply(this);
         }
 
-        private void LoadReservationData()
+        private bool filtered;
+
+        private void AutoRefresh(System.Windows.Forms.Timer timer)
         {
+            if (!Visible || filtered) return;
+            string keep = selectedPNR;
+            int top = dgvMonitoring.FirstDisplayedScrollingRowIndex;
+            if (!LoadReservationData()) { timer.Stop(); return; }
+
+            // keep the chosen row and scroll position
+            foreach (DataGridViewRow row in dgvMonitoring.Rows)
+            {
+                if (row.Cells["PNR"].Value?.ToString() == keep) dgvMonitoring.CurrentCell = row.Cells["PNR"];
+            }
+            if (top >= 0 && top < dgvMonitoring.Rows.Count) dgvMonitoring.FirstDisplayedScrollingRowIndex = top;
+        }
+
+        private bool LoadReservationData()
+        {
+            filtered = false;
             using (MySqlConnection conn = new MySqlConnection(connectionString))
             {
                 try
@@ -51,10 +77,12 @@ namespace Airline
 
                     dgvMonitoring.AutoGenerateColumns = true; // Let it generate based on query result
                     dgvMonitoring.DataSource = dt;
+                    return true;
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show("Error loading data:\n" + ex.Message);
+                    return false;
                 }
             }
         }
@@ -100,11 +128,15 @@ namespace Airline
         private void ReservationMonitoring_Load(object sender, EventArgs e)
         {
 
+            // Filter by date only when the box is ticked.
+            dtFlightDate.ShowCheckBox = true;
+            dtFlightDate.Checked = false;
+
             cmbTripType.Items.Clear();
             cmbTripType.Items.AddRange(new string[] { "One Way", "Round Trip" });
 
             cmbPreferredClass.Items.Clear();
-            cmbPreferredClass.Items.AddRange(new string[] { "Economy", "Premium Economy", "Business", "First Class" });
+            cmbPreferredClass.Items.AddRange(new string[] { "Economy", "Premium", "Business", "First" });
 
             cmbStatusUpdate.Items.Clear();
             cmbStatusUpdate.Items.AddRange(new string[] { "Pending", "Confirmed", "Cancelled" });
@@ -170,6 +202,7 @@ namespace Airline
         {
             string selectedOrigin = cmbOrigin.SelectedItem?.ToString();
 
+            string? keep = cmbDestination.SelectedItem?.ToString();
             cmbDestination.SelectedIndexChanged -= cmbDestination_SelectedIndexChanged;
             cmbDestination.Items.Clear();
 
@@ -179,7 +212,7 @@ namespace Airline
                     cmbDestination.Items.Add(location);
             }
 
-            cmbDestination.SelectedIndex = -1;
+            cmbDestination.SelectedIndex = keep == null ? -1 : cmbDestination.Items.IndexOf(keep);
             cmbDestination.SelectedIndexChanged += cmbDestination_SelectedIndexChanged;
         }
 
@@ -187,6 +220,7 @@ namespace Airline
         {
             string selectedDestination = cmbDestination.SelectedItem?.ToString();
 
+            string? keep = cmbOrigin.SelectedItem?.ToString();
             cmbOrigin.SelectedIndexChanged -= cmbOrigin_SelectedIndexChanged;
             cmbOrigin.Items.Clear();
 
@@ -196,7 +230,7 @@ namespace Airline
                     cmbOrigin.Items.Add(location);
             }
 
-            cmbOrigin.SelectedIndex = -1;
+            cmbOrigin.SelectedIndex = keep == null ? -1 : cmbOrigin.Items.IndexOf(keep);
             cmbOrigin.SelectedIndexChanged += cmbOrigin_SelectedIndexChanged;
         }
 
@@ -213,7 +247,12 @@ namespace Airline
                 return;
             }
 
-            string newStatus = cmbStatusUpdate.SelectedItem.ToString();
+            string? newStatus = cmbStatusUpdate.SelectedItem?.ToString();
+            if (newStatus == null)
+            {
+                MessageBox.Show("Please choose a status first.");
+                return;
+            }
 
             using (MySqlConnection conn = new MySqlConnection(connectionString))
             {
@@ -254,6 +293,7 @@ namespace Airline
             cmbOrigin.SelectedIndex = -1;
             cmbDestination.SelectedIndex = -1;
 
+            cmbFilterStatus.SelectedIndex = -1;
             dtFlightDate.Checked = false;
 
             LoadReservationData(); // Reload unfiltered data
@@ -341,6 +381,7 @@ namespace Airline
                         MySqlDataAdapter adapter = new MySqlDataAdapter(cmd);
                         DataTable dt = new DataTable();
                         adapter.Fill(dt);
+                        filtered = true;
                         dgvMonitoring.DataSource = dt;
 
                         MessageBox.Show("Results: " + dt.Rows.Count);

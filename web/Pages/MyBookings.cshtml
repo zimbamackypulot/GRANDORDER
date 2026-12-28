@@ -1,0 +1,40 @@
+@page
+@model MyBookingsModel
+@{ ViewData["Title"] = "My Bookings"; }
+<div class="card">
+    <h1>My Bookings</h1>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="muted">No bookings yet.</p>
+        <a class="btn" href="/Book">Book a Flight</a>
+    }
+    else
+    {
+        <div class="table">
+            <table>
+                <tr><th>PNR</th><th>Route</th><th>Date</th><th>Class</th><th>Seats</th><th>Fare</th><th>Status</th><th></th></tr>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td><a asp-page="/Ticket" asp-route-pnr="@r["PNR"]">@r["PNR"]</a></td>
+                        <td>@r["From"] → @r["To"]</td>
+                        <td>@r["Travel"]</td>
+                        <td>@r["Class"]</td>
+                        <td>@r["Seat"]</td>
+                        <td>@r["Fare"]</td>
+                        <td>@r["BookingStatus"]</td>
+                        <td>
+                            @if (r["BookingStatus"] != "Cancelled")
+                            {
+                                <form method="post" onsubmit="return confirm('Cancel this booking?')">
+                                    <input type="hidden" name="pnr" value="@r["PNR"]" />
+                                    <button class="btn danger">Cancel</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+        </div>
+    }
+</div>

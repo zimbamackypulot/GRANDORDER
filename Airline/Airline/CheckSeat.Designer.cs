@@ -1041,7 +1041,7 @@
             btnBack.Name = "btnBack";
             btnBack.Size = new Size(152, 31);
             btnBack.TabIndex = 196;
-            btnBack.Text = "Bacl";
+            btnBack.Text = "Back";
             btnBack.UseVisualStyleBackColor = false;
             btnBack.Click += btnBack_Click;
             // 

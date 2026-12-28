@@ -1,0 +1,12 @@
+@page
+@model VerifyModel
+@{ ViewData["Title"] = "Verify Email"; }
+<form method="post" class="card narrow">
+    <h1>Check your email</h1>
+    <p class="muted">Enter the 6-digit code we sent to your Gmail. Check Spam too.</p>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <input type="hidden" name="token" value="@Model.Token" />
+    <label>Code <input name="code" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>
+    <button class="btn wide">Verify</button>
+    <a href="/Register">Start again</a>
+</form>

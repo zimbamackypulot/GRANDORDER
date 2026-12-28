@@ -1,17 +1,17 @@
-using System.Diagnostics.Eventing.Reader;
+﻿using System.Diagnostics.Eventing.Reader;
 using MySql.Data.MySqlClient;
 
 namespace Airline
 {
     public partial class chkPassword : Form
     {
-        string connectionString = "server=localhost;user id=root;password=;database=airline";
+        string connectionString = Db.ConnectionString;
         private string userEmail;
         private string userContact;
         public chkPassword()
         {
             InitializeComponent();
-
+            Modern.Apply(this);
         }
 
         public string GetUserEmail() => userEmail;
@@ -23,16 +23,12 @@ namespace Airline
         {
             panel1.BackColor = Color.FromArgb(128, 169, 169, 169);
             panel1.Visible = true;
-            cmbRole.Items.Add("ADMIN");
-            cmbRole.Items.Add("USER");
-            cmbRole.SelectedIndex = 0;
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txt_username.Text.Trim();
-            string password = txt_password.Text.Trim();
-            string role = cmbRole.SelectedItem?.ToString();
+            string password = txt_password.Text;
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
@@ -40,68 +36,43 @@ namespace Airline
                 return;
             }
 
-            // Hardcoded login
-            if (username == "admin" && password == "pass" && role == "ADMIN")
+            try
             {
-                Home home  = new Home();
-                home.Show();
+                var account = Accounts.Find(username);
+                if (account == null || !Passwords.Verify(password, account.PasswordHash))
+                {
+                    MessageBox.Show("Invalid email or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txt_password.Clear();
+                    txt_password.Focus();
+                    return;
+                }
+                if (!Passwords.IsHashed(account.PasswordHash)) Accounts.SetPassword(account.Id, password);
+
+                Form next;
+                if (account.Role == "ADMIN")
+                {
+                    next = new Home();
+                }
+                else
+                {
+                    User.SetUserInfo(account.Email, account.Contact);
+                    next = new User();
+                }
+                next.Show();
                 this.Hide();
                 txt_username.Clear();
                 txt_password.Clear();
-                return;
             }
-            else if (username == "user" && password == "123" && role == "USER")
+            catch (Exception ex)
             {
-                User user = new User();
-                user.Show();
-                this.Hide();
-                return;
+                MessageBox.Show("Database error: " + ex.Message);
             }
+        }
 
-            // MySQL Database Check
-            if (role == "USER")
-            {
-                using (MySqlConnection conn = new MySqlConnection(connectionString))
-                {
-                    try
-                    {
-                        conn.Open();
-                        string query = "SELECT * FROM users WHERE Email = @username AND PasswordHash = @password";
-                        MySqlCommand cmd = new MySqlCommand(query, conn);
-                        cmd.Parameters.AddWithValue("@username", username);
-                        cmd.Parameters.AddWithValue("@password", password);
-
-                        MySqlDataReader dr = cmd.ExecuteReader();
-                        if (dr.Read())
-                        {
-                            MessageBox.Show("Login successful (DB)!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                            string email = dr["Email"].ToString();
-                            string contact = dr["ContactNumber"].ToString();
-
-                            // Set static user info in the User form
-                            User.SetUserInfo(email, contact); // No need for constructor, using the static method
-
-                            // Show the User form and hide the Login form
-                            User userForm = new User(); // Using the default constructor
-                            userForm.Show();
-                            this.Hide();
-                        }
-                        else
-                        {
-                            MessageBox.Show("Invalid email or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Database error: " + ex.Message);
-                    }
-                }
-            }
-            else
-            {
-                MessageBox.Show("Invalid login username/role or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+        public void ForgotPassword()
+        {
+            using var dialog = new ForgotPasswordDialog(txt_username.Text.Trim());
+            dialog.ShowDialog(this);
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)

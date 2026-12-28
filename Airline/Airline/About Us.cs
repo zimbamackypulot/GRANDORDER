@@ -15,6 +15,7 @@ namespace Airline
         public About_Us()
         {
             InitializeComponent();
+            Modern.Apply(this);
         }
 
         private void label7_Click(object sender, EventArgs e)

@@ -1,0 +1,28 @@
+@page
+@model BookModel
+@{ ViewData["Title"] = "Book a Flight"; var today = Bookings.Today.ToString("yyyy-MM-dd"); }
+<form method="get" action="/Seats" class="card medium">
+    <h1>Book your flight</h1>
+    <div class="grid two">
+        <label>From
+            <select name="From" required>
+                @foreach (var city in Model.Sources) { <option>@city</option> }
+            </select>
+        </label>
+        <label>To
+            <select name="To" required>
+                @foreach (var city in Model.Destinations) { <option selected="@(city == "Cebu")">@city</option> }
+            </select>
+        </label>
+        <label>Class
+            <select name="Class">
+                @foreach (var c in Bookings.Classes) { <option>@c</option> }
+            </select>
+        </label>
+        <label>Passengers <input name="Passengers" type="number" min="1" max="9" value="1" required /></label>
+        <label>Trip <select name="TripType"><option>One Way</option><option>Round Trip</option></select></label>
+        <label>Travel date <input name="Date" type="date" min="@today" value="@today" required /></label>
+        <label>Return date (round trip) <input name="Return" type="date" min="@today" /></label>
+    </div>
+    <button class="btn wide">Choose Seats →</button>
+</form>

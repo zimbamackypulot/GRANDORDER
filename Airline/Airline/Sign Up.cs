@@ -12,12 +12,12 @@ namespace Airline
 {
     public partial class Sign_Up : Form
     {
-        string connectionString = "server=localhost;user id=root;password=;database=Airline";
+        string connectionString = Db.ConnectionString;
         public Sign_Up()
         {
             InitializeComponent();
             InitializeForm();
-
+            Modern.Apply(this);
         }
 
         private void InitializeForm()
@@ -43,7 +43,7 @@ namespace Airline
             cmbContactCode.SelectedIndex = -1;
         }
 
-        private void btnSubmit_Click(object sender, EventArgs e)
+        private async void btnSubmit_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtFullName.Text) ||
           cmbGender.SelectedIndex == -1 ||
@@ -64,34 +64,67 @@ namespace Airline
                 return;
             }
 
-            // Save to MySQL Database
+            string email = txtEmail.Text.Trim();
+            if (!Accounts.IsGmail(email))
+            {
+                MessageBox.Show("Please use a real Gmail address, for example juandelacruz@gmail.com.", "Gmail Required", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            if (txtPassword.Text.Length < 6)
+            {
+                MessageBox.Show("The password needs at least 6 characters.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var button = (Button)sender;
+            string label = button.Text;
             try
             {
+                if (Accounts.Find(email) != null)
+                {
+                    MessageBox.Show("That email already has an account. Log in or use Forgot password.");
+                    return;
+                }
+
+                button.Enabled = false;
+                button.Text = "Sending code...";
+                var code = new EmailCode(email, "sign-up");
+                await code.Send();
+
+                using (var dialog = new VerifyCodeDialog(email, code))
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                }
+
                 using (MySqlConnection conn = new MySqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = @"INSERT INTO Users (FullName, Gender, CountryCode, ContactNumber, PasswordHash, ConfirmPasswordHash, Email)
-                                     VALUES (@FullName, @Gender, @CountryCode, @ContactNumber, @Password, @ConfirmPassword, @Email)";
+                    string query = @"INSERT INTO users (FullName, Gender, CountryCode, ContactNumber, PasswordHash, Email, Role)
+                                     VALUES (@FullName, @Gender, @CountryCode, @ContactNumber, @Password, @Email, 'USER')";
 
                     using (MySqlCommand cmd = new MySqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim());
-                        cmd.Parameters.AddWithValue("@Gender", cmbGender.SelectedItem.ToString());
-                        cmd.Parameters.AddWithValue("@CountryCode", cmbContactCode.SelectedItem.ToString());
+                        cmd.Parameters.AddWithValue("@Gender", cmbGender.SelectedItem!.ToString());
+                        cmd.Parameters.AddWithValue("@CountryCode", cmbContactCode.SelectedItem!.ToString());
                         cmd.Parameters.AddWithValue("@ContactNumber", txtContactNo.Text.Trim());
-                        cmd.Parameters.AddWithValue("@Password", txtPassword.Text); // In production, hash this!
-                        cmd.Parameters.AddWithValue("@ConfirmPassword", txtConfirmPassword.Text);
-                        cmd.Parameters.AddWithValue("@Email", txtEmail.Text);
+                        cmd.Parameters.AddWithValue("@Password", Passwords.Hash(txtPassword.Text));
+                        cmd.Parameters.AddWithValue("@Email", email);
                         cmd.ExecuteNonQuery();
                     }
                 }
 
-                MessageBox.Show("Sign Up Successful!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                btnCancel_Click(sender, e); // Clear form after success
+                MessageBox.Show("Account created. You can log in now.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                btnBack_Click(sender, e);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Database error:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Sign up failed:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                button.Enabled = true;
+                button.Text = label;
             }
         }
 

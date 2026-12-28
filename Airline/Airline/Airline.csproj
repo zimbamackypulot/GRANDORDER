@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="database.sql" LogicalName="Airline.database.sql" />
+    <EmbeddedResource Include="Spots\*.jpg" LogicalName="Airline.%(Filename).jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MySql.Data" Version="9.3.0" />
   </ItemGroup>
 

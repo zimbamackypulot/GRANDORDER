@@ -1,0 +1,12 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Log In"; }
+<form method="post" class="card narrow">
+    <h1>Welcome back</h1>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <label>Email <input name="email" type="email" required value="@Model.Email" autocomplete="username" /></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+    <a class="right" href="/Forgot">Forgot password?</a>
+    <button class="btn wide">Log In</button>
+    <a class="btn dark wide" href="/Register">Create New Account</a>
+</form>

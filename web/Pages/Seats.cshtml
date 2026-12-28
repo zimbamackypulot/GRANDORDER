@@ -1,0 +1,48 @@
+@page
+@model SeatsModel
+@{ ViewData["Title"] = "Choose Seats"; var t = Model.Trip; }
+@if (Model.Fare == 0)
+{
+    <div class="card narrow">
+        <h1>Cannot continue</h1>
+        <p class="alert">@Model.Message</p>
+        <a class="btn" href="/Book">Back</a>
+    </div>
+}
+else
+{
+    <form method="post" class="card medium">
+        <h1>@t.From → @t.To</h1>
+        <p class="muted">@t.Class · @t.Date.ToString("MMMM d, yyyy") · @t.Passengers passenger(s) · PHP @((Model.Fare * t.Passengers).ToString("0.00")) before promo</p>
+        @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+
+        <h3>Pick @t.Passengers seat(s)</h3>
+        <div class="seats">
+            @foreach (var seat in Bookings.Seats(t.Class))
+            {
+                bool taken = Model.Taken.Contains(seat);
+                <label class="seat">
+                    <input type="checkbox" name="seats" value="@seat" disabled="@taken" />
+                    <span>@seat</span>
+                </label>
+            }
+        </div>
+        <p class="muted">Red seats are already booked.</p>
+
+        <h3>Passenger details</h3>
+        <div class="grid two">
+            <label>First name <input name="firstName" required maxlength="50" /></label>
+            <label>Last name <input name="lastName" required maxlength="50" /></label>
+            <label>Gender <select name="gender"><option>Male</option><option>Female</option></select></label>
+            <label>Meal <select name="meal"><option>Non-Veggie</option><option>Veggie</option></select></label>
+            <label>Promo
+                <select name="promo">
+                    <option value="">No promo</option>
+                    @foreach (var p in Model.Promos) { <option value="@p["promo_name"]">@p["promo_name"] (@p["discount"]% off)</option> }
+                </select>
+            </label>
+            <label>Message (optional) <input name="message" maxlength="200" /></label>
+        </div>
+        <button class="btn wide">Confirm Booking</button>
+    </form>
+}

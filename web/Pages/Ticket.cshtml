@@ -1,0 +1,23 @@
+@page
+@model TicketModel
+@{ ViewData["Title"] = "Ticket"; var t = Model.Row; }
+<article class="card medium ticket">
+    <div class="ticket-head">
+        <strong>GRAND ORDER AIRLINES</strong>
+        <span>PNR @t["PNR"]</span>
+    </div>
+    <dl>
+        <div><dt>Passenger name</dt><dd>@t["FirstName"] @t["LastName"]</dd></div>
+        <div><dt>Class</dt><dd>@t["Class"]</dd></div>
+        <div><dt>Trip</dt><dd>@t["TripType"]</dd></div>
+        <div><dt>From</dt><dd>@t["From"]</dd></div>
+        <div><dt>To</dt><dd>@t["To"]</dd></div>
+        <div><dt>Travel date</dt><dd>@t["Travel"]</dd></div>
+        <div><dt>Return date</dt><dd>@(t["ReturnOn"] == "" ? "-" : t["ReturnOn"])</dd></div>
+        <div><dt>Passengers</dt><dd>@t["Passenger"]</dd></div>
+        <div><dt>Seats</dt><dd>@t["Seat"]</dd></div>
+        <div><dt>Total fare (PHP)</dt><dd>@t["Fare"]</dd></div>
+        <div><dt>Status</dt><dd>@t["BookingStatus"]</dd></div>
+    </dl>
+    <p class="no-print"><button class="btn" onclick="window.print()">Print Ticket</button> <a href="/MyBookings">My Bookings</a></p>
+</article>

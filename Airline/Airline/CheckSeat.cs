@@ -27,6 +27,7 @@ namespace Airline
             SetPassengerCount(passengerCount);
 
             InitializeSeatButtons();
+            Modern.Apply(this);
         }
 
 
@@ -85,18 +86,6 @@ namespace Airline
             }
 
             // Highlight pre-selected seats
-            foreach (var btn in this.Controls.OfType<Button>())
-            {
-                if (btn.Enabled && preSelectedSeatNames.Contains(btn.Text))
-                {
-                    if (!selectedSeats.Contains(btn))
-                    {
-                        selectedSeats.Add(btn);
-                        btn.BackColor = Color.Violet;
-                    }
-                }
-            }
-
             SelectedSeatNames = selectedSeats.Select(b => b.Text).ToList();
             RestorePreSelectedSeats();
         }
@@ -149,15 +138,14 @@ namespace Airline
                 if (disable)
                 {
                     btn.Enabled = false;
-                    btn.BackColor = Color.DarkGray;
-                    btn.ForeColor = Color.DarkGray;
+                    btn.BackColor = Color.FromArgb(203, 213, 225);
+                    btn.ForeColor = Theme.Muted;
                 }
                 else
                 {
                     // Enable the button and set default color
                     btn.Enabled = true;
-                    btn.BackColor = SystemColors.Control;
-                    btn.ForeColor = SystemColors.ControlText;
+                    Theme.Choose(btn, false);
                 }
             }
         }
@@ -173,20 +161,19 @@ namespace Airline
             if (selectedSeats.Contains(clicked))
             {
                 selectedSeats.Remove(clicked);
-                clicked.BackColor = DefaultBackColor;
+                Theme.Choose(clicked, false);
             }
             else
             {
                 if (selectedSeats.Count >= totalPassengerCount)
                 {
                     Button toRemove = selectedSeats[0];
-                    toRemove.BackColor = DefaultBackColor;
+                    Theme.Choose(toRemove, false);
                     selectedSeats.RemoveAt(0);
                 }
 
                 selectedSeats.Add(clicked);
-                clicked.BackColor = Color.Black;
-                clicked.ForeColor = Color.White;
+                Theme.Choose(clicked, true);
             }
 
             SelectedSeatNames = selectedSeats
@@ -233,13 +220,23 @@ namespace Airline
 
         }
 
+        public void SetBookedSeats(List<string> seatNames)
+        {
+            foreach (var pair in seatMap.Where(p => seatNames.Contains(p.Value)))
+            {
+                pair.Key.Enabled = false;
+                pair.Key.BackColor = Theme.Danger;
+                pair.Key.ForeColor = Color.White;
+            }
+        }
+
         private void RestorePreSelectedSeats()
         {
-            foreach (var btn in this.Controls.OfType<Button>())
+            foreach (var btn in seatMap.Keys)
             {
                 if (btn.Enabled && preSelectedSeatNames.Contains(btn.Text))
                 {
-                    btn.BackColor = Color.Violet; // Same color as used in Initialize
+                    Theme.Choose(btn, true);
                     if (!selectedSeats.Contains(btn))
                         selectedSeats.Add(btn);
                 }

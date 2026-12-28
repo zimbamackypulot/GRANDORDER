@@ -1,0 +1,16 @@
+@page
+@model RegisterModel
+@{ ViewData["Title"] = "Create Account"; }
+<form method="post" class="card narrow">
+    <h1>Create account</h1>
+    <p class="muted">We will email a code to your Gmail.</p>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <label>Full name <input name="fullName" required maxlength="100" value="@Model.FullName" /></label>
+    <label>Gender <select name="gender"><option>Male</option><option>Female</option></select></label>
+    <label>Gmail address <input name="email" type="email" required value="@Model.Email" /></label>
+    <label>Contact number <input name="contact" required maxlength="30" pattern="[0-9+ ]{7,30}" value="@Model.Contact" /></label>
+    <label>Password (6 or more) <input name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
+    <label>Confirm password <input name="confirm" type="password" required minlength="6" autocomplete="new-password" /></label>
+    <button class="btn wide">Send Code</button>
+    <a href="/Login">Back to Log In</a>
+</form>

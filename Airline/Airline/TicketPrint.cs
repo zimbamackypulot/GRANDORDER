@@ -15,18 +15,19 @@ namespace Airline
 
     public partial class TicketPrint : Form
     {
-        string connectionString = "server=localhost;user=root;password=;database=airline;";
+        string connectionString = Db.ConnectionString;
         private string pnr;
         public TicketPrint(string pnrNo)
         {
             InitializeComponent();
             this.pnr = pnrNo;
             LoadTicketDetails();
+            Modern.Apply(this);
         }
 
         private void LoadTicketDetails()
         {
-            string query = @"SELECT PNR, FirstName, LastName, Class, TravelDate, ReturnDate, TripType, 
+            string query = @"SELECT PNR, FirstName, LastName, Class, DATE_FORMAT(TravelDate, '%Y-%m-%d') AS TravelDate, DATE_FORMAT(ReturnDate, '%Y-%m-%d') AS ReturnDate, TripType, 
                             `From`, `To`, Fare, Passenger, Seat 
                      FROM reservation 
                      WHERE PNR = @pnr";
@@ -90,7 +91,28 @@ namespace Airline
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Print Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var image = new Bitmap(panel1.Width, panel1.Height);
+            panel1.DrawToBitmap(image, new Rectangle(Point.Empty, panel1.Size));
+
+            using var document = new System.Drawing.Printing.PrintDocument();
+            document.PrintPage += (s, args) =>
+            {
+                Rectangle page = args.MarginBounds;
+                float scale = Math.Min((float)page.Width / image.Width, (float)page.Height / image.Height);
+                args.Graphics!.DrawImage(image, page.X, page.Y, image.Width * scale, image.Height * scale);
+            };
+
+            using var dialog = new PrintDialog { Document = document, UseEXDialog = true };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                document.Print();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Print error: " + ex.Message);
+            }
         }
 
         private void TicketPrint_Load(object sender, EventArgs e)

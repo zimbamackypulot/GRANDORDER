@@ -20,6 +20,13 @@ namespace Airline
         {
             InitializeComponent();
 
+            var departures = new ToolStripMenuItem("Departures") { Font = airlineTicketToolStripMenuItem.Font };
+            departures.Click += departuresToolStripMenuItem_Click;
+            var status = new ToolStripMenuItem("Ticket Status") { Font = airlineTicketToolStripMenuItem.Font };
+            status.Click += ticketStatusToolStripMenuItem_Click;
+            menuStrip1.Items.Insert(1, departures);
+            menuStrip1.Items.Insert(2, status);
+            Modern.Apply(this);
         }
 
         public static void SetUserInfo(string email, string contact)
@@ -30,9 +37,11 @@ namespace Airline
         public static string GetUserEmail() => userEmail;
         public static string GetUserContact() => userContact;
 
-        private void departuresToolStripMenuItem_Click(object sender, EventArgs e)
+        private void departuresToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-
+            new ListForm("Departures",
+                "SELECT Source, Destination, Weekday AS Days, EconomyClassFare, PremiumClassFare, BusinessClassFare, FirstClassFare FROM sector ORDER BY Source, Destination",
+                null).Show();
         }
 
 
@@ -56,8 +65,7 @@ namespace Airline
 
         private void logoutToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            chkPassword form1 = new chkPassword();
-            form1.Show();
+            new Landing().Show();
             this.Hide();
 
         }
@@ -69,9 +77,13 @@ namespace Airline
 
         }
 
-        private void ticketStatusToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ticketStatusToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-
+            // Reservations are tied to the signed-in user's contact number.
+            new ListForm("Ticket Status",
+                "SELECT PNR, FirstName, LastName, `From`, `To`, TravelDate, Class, Seat, Fare, BookingStatus FROM reservation WHERE Contact = @contact ORDER BY TravelDate DESC",
+                pnr => new TicketPrint(pnr).ShowDialog(),
+                new MySql.Data.MySqlClient.MySqlParameter("@contact", GetUserContact())).Show();
         }
 
         private void User_Load(object sender, EventArgs e)

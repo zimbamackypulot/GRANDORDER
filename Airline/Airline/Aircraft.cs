@@ -14,7 +14,7 @@ namespace Airline
 {
     public partial class Aircraft : Form
     {
-        string connectionString = "server=localhost;user id=root;password=;database=Airline;";
+        string connectionString = Db.ConnectionString;
 
         MySqlConnection conn;
         public Aircraft()
@@ -22,6 +22,7 @@ namespace Airline
             InitializeComponent();
             LoadAircraftData();
             conn = new MySqlConnection(connectionString);
+            Modern.Apply(this);
         }
 
         private void LoadAircraftData()
@@ -261,8 +262,15 @@ namespace Airline
 
         private void dgvAirlines_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            string selectedAirline = cmbAirlineName.Text;
-            txtAircraftID.Text = GetAircraftTypeID(selectedAirline);
+            if (e.RowIndex < 0 || dgvAirlines.Rows[e.RowIndex].Cells[0].Value == null) return;
+
+            var cells = dgvAirlines.Rows[e.RowIndex].Cells;
+            cmbAirlineName.Text = cells[1].Value?.ToString();
+            txtAircraftID.Text = cells[0].Value?.ToString();
+            txtFirstClass.Text = cells[2].Value?.ToString();
+            txtBusinessClass.Text = cells[3].Value?.ToString();
+            txtEconomyClass.Text = cells[4].Value?.ToString();
+            txtPremiumClass.Text = cells[5].Value?.ToString();
         }
 
         private string GetAircraftTypeID(string airlineName)

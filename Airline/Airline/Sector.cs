@@ -15,7 +15,7 @@ namespace Airline
 {
     public partial class Sector : Form
     {
-        string connectionString = "server=localhost;user id=root;password=;database=airline;";
+        string connectionString = Db.ConnectionString;
         MySqlConnection conn;
         private bool sectorIdGenerated = false;
         private bool isUpdateMode = false;
@@ -38,14 +38,17 @@ namespace Airline
             conn = new MySqlConnection(connectionString);
             // Make SectorID readonly
             PopulateOriginAndDestination(); // 👈 Add this
-
+            Modern.Apply(this);
         }
 
 
 
         private void InitializeDataGridView()
         {
-            dgvSectors.ColumnCount = 7;
+            dgvSectors.ColumnCount = 8;
+            dgvSectors.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSectors.AllowUserToAddRows = false;
+            dgvSectors.ReadOnly = true;
             dgvSectors.Columns[0].Name = "SectorID";
             dgvSectors.Columns[1].Name = "Source";
             dgvSectors.Columns[2].Name = "Destination";
@@ -53,6 +56,9 @@ namespace Airline
             dgvSectors.Columns[4].Name = "FirstClassFare";
             dgvSectors.Columns[5].Name = "BusinessClassFare";
             dgvSectors.Columns[6].Name = "EconomyClassFare";
+            dgvSectors.Columns[7].Name = "PremiumClassFare";
+            string[] headers = { "SectorID", "Source", "Destination", "OperatingDays", "FirstClassFare", "BusinessClassFare", "EconomyClassFare", "PremiumClassFare" };
+            for (int i = 0; i < headers.Length; i++) dgvSectors.Columns[i].HeaderText = headers[i];
         }
 
         private void LoadInitialData()
@@ -271,7 +277,7 @@ namespace Airline
                     txtFirstClassFare.Text = row.Cells[4].Value.ToString();
                     txtBusinessClassFare.Text = row.Cells[5].Value.ToString();
                     txtEconomyClassFare.Text = row.Cells[6].Value.ToString();
-                    txtPremiumClassFare.Text = row.Cells[6].Value.ToString(); // Still placeholder
+                    txtPremiumClassFare.Text = row.Cells[7].Value.ToString();
                     MessageBox.Show("Sector found!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -291,12 +297,6 @@ namespace Airline
 
         private void Sector_Load(object sender, EventArgs e)
         {
-            cmbOrigin.Items.AddRange(domesticDestinations.ToArray());
-            cmbDestination.Items.AddRange(domesticDestinations.ToArray());
-
-            cmbOrigin.SelectedIndexChanged += cmbOrigin_SelectedIndexChanged;
-            cmbDestination.SelectedIndexChanged += cmbDestination_SelectedIndexChanged;
-
             string selectedDay = cmbWeekdayDisplay.SelectedItem?.ToString();  // 1. Save the current selection
 
             cmbWeekdayDisplay.BeginUpdate();
@@ -341,7 +341,7 @@ namespace Airline
 
         private string GenerateNextSectorID()
         {
-            string nextID = ""; // Default
+            string nextID = "S001"; // Default for an empty table
 
             try
             {
@@ -511,6 +511,8 @@ namespace Airline
                 txtFirstClassFare.Text = row.Cells[4].Value.ToString();
                 txtBusinessClassFare.Text = row.Cells[5].Value.ToString();
                 txtEconomyClassFare.Text = row.Cells[6].Value.ToString();
+                txtPremiumClassFare.Text = row.Cells[7].Value.ToString();
+                txtOperatingDays.Visible = true;
 
                 // Optional: Load selectedDays from the operating days string
                 selectedDays = txtOperatingDays.Text.Split(',').Select(d => d.Trim()).ToList();
@@ -529,9 +531,6 @@ namespace Airline
 
             cmbOrigin.Items.AddRange(domesticDestinations.ToArray());
             cmbDestination.Items.AddRange(domesticDestinations.ToArray());
-
-            cmbOrigin.SelectedIndexChanged += cmbOrigin_SelectedIndexChanged;
-            cmbDestination.SelectedIndexChanged += cmbDestination_SelectedIndexChanged;
         }
 
 

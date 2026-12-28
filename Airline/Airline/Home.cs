@@ -15,6 +15,11 @@ namespace Airline
         public Home()
         {
             InitializeComponent();
+
+            var archive = new ToolStripMenuItem("Archive") { Font = logoutToolStripMenuItem.Font };
+            archive.Click += archiveFormToolStripMenuItem1_Click!;
+            menuStrip1.Items.Insert(menuStrip1.Items.IndexOf(logoutToolStripMenuItem), archive);
+            Modern.Apply(this);
         }
 
         private void aircraftToolStripMenuItem_Click(object sender, EventArgs e)
@@ -38,8 +43,7 @@ namespace Airline
 
         private void logoutToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            chkPassword form1 = new chkPassword();
-            form1.Show();
+            new Landing().Show();
             this.Hide();
         }
 
@@ -70,8 +74,9 @@ namespace Airline
 
         private void archiveFormToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            ArchiveForm archiveForm = new ArchiveForm();
-            archiveForm.Show();
+            new ListForm("Archive - Cancelled Reservations",
+                "SELECT * FROM reservation WHERE BookingStatus = 'Cancelled' ORDER BY TravelDate DESC",
+                null).Show();
         }
     }
 }

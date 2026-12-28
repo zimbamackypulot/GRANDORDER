@@ -12,7 +12,7 @@ namespace Airline
 {
     public partial class Passenger : Form
     {
-        private string connectionString = "server=localhost;user id=root;password=;database=airline;";
+        private string connectionString = Db.ConnectionString;
         private string selectedClass = "";
         private PassengerInfo info = new PassengerInfo();
         public PassengerInfo Info => info;
@@ -22,6 +22,7 @@ namespace Airline
             info = existingInfo ?? new PassengerInfo();
             InitializePassengerFields();
             LoadPassengerFieldsFromInfo(); // Load existing values
+            Modern.Apply(this);
         }
 
         private void InitializePassengerFields()

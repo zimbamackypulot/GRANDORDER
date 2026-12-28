@@ -195,7 +195,7 @@
             MaximumSize = new Size(1132, 872);
             MinimumSize = new Size(1132, 872);
             Name = "chkPassword";
-            Text = "Form1";
+            Text = "Grand Order Airline - Log In";
             Load += Form1_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();

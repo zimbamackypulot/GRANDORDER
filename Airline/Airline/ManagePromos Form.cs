@@ -13,11 +13,12 @@ namespace Airline
 {
     public partial class ManagePromos_Form : Form
     {
-        private string connectionString = "server=localhost;user id=root;password=;database=airline;";
+        private string connectionString = Db.ConnectionString;
         public ManagePromos_Form()
         {
             InitializeComponent();
             LoadPromoData();
+            Modern.Apply(this);
         }
 
 

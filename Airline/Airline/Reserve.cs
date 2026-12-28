@@ -19,9 +19,8 @@ namespace Airline
 {
     public partial class Reserve : Form
     {
-        string connectionString = "server=localhost;user id=root;password=;database=Airline;";
-        private Passenger.PassengerInfo lastPassengerInfo = new Passenger.PassengerInfo();
-        private int lastPassengerCount = 1;
+        string connectionString = Db.ConnectionString;
+        private Passenger.PassengerInfo lastPassengerInfo = new Passenger.PassengerInfo { TotalAdults = 1 };
         private string selectedClass = "";
         private Dictionary<string, Reservation> reservations = new Dictionary<string, Reservation>();
         private int pnrCounter = 1;
@@ -31,7 +30,7 @@ namespace Airline
         {
            "Manila", "Cebu","Baguio", "Davao", "Maconacon", "El Nido", "Batanes",
             "Siargao", "Boracay", "San Vicente", "Clark", "Bohol", "Laoag", "Tuguegarao",
-            "Puerto Princesa", "Kalibo", "Roxas", "Legazpi", "Butuan", "Tagaytay", "Kalibo"
+            "Puerto Princesa", "Kalibo", "Roxas", "Legazpi", "Butuan", "Tagaytay"
         };
         private bool seatSelected = false;
         private CheckSeat checkSeatForm;
@@ -59,9 +58,7 @@ namespace Airline
             cmbGender.Items.Clear();
             cmbGender.Items.Add("Male");
             cmbGender.Items.Add("Female");
-
-
-
+            Modern.Apply(this);
         }
 
         private string GeneratePNR()
@@ -96,14 +93,13 @@ namespace Airline
             foreach (Button btn in new Button[] { btneconomy, btnPremium, btnBusiness, btnFirst })
             {
                 btn.Enabled = true;
-                btn.BackColor = SystemColors.Control;
-                btn.ForeColor = Color.Black;
+                Theme.Choose(btn, false);
             }
 
             // miss na kita, kaso umuwi ka na
-            selectedButton.BackColor = Color.Blue;
-            selectedButton.ForeColor = Color.White;
+            Theme.Choose(selectedButton, true);
 
+            if (selectedClass != className) ClearSeats(); // seats belong to one class
             selectedClass = className;
 
             LoadFareFromDatabase();
@@ -119,6 +115,9 @@ namespace Airline
         {
             string from = cmbFrom.Text.Trim();
             string to = cmbTo.Text.Trim();
+
+            originalFare = 0;
+            txtFare.Clear();
 
             if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || string.IsNullOrEmpty(selectedClass))
                 return;
@@ -143,12 +142,16 @@ namespace Airline
                             if (!string.IsNullOrEmpty(fare) && decimal.TryParse(fare, out decimal fetchedFareFromDB))
                             {
                                 originalFare = fetchedFareFromDB; // ✅ Store original base fare
-                                txtFare.Text = originalFare.ToString("0.00"); // ✅ Show base fare
+                                UpdateFare();
                             }
                             else
                             {
                                 txtFare.Text = "Fare not available";
                             }
+                        }
+                        else
+                        {
+                            txtFare.Text = "Fare not available";
                         }
                     }
                 }
@@ -157,6 +160,44 @@ namespace Airline
             {
                 MessageBox.Show("Error fetching fare: " + ex.Message);
             }
+        }
+
+        private int PassengerCount =>
+            lastPassengerInfo.TotalAdults + lastPassengerInfo.TotalChildren + lastPassengerInfo.TotalInfants;
+
+        // Total = base fare x passengers, minus the selected promo.
+        private void UpdateFare()
+        {
+            if (originalFare <= 0) return;
+
+            decimal total = originalFare * PassengerCount;
+            if (cmbPromos.SelectedIndex >= 0 && cmbPromos.SelectedItem is DataRowView promo)
+                total -= total * Convert.ToDecimal(promo["discount"]) / 100;
+
+            txtFare.Text = total.ToString("0.00");
+        }
+
+        private void ClearSeats()
+        {
+            selectedSeats = new List<string>();
+            seatSelected = false;
+        }
+
+        // Seats already taken on the same route and date.
+        private List<string> GetBookedSeats()
+        {
+            var booked = new List<string>();
+            using var conn = new MySqlConnection(connectionString);
+            conn.Open();
+            using var cmd = new MySqlCommand(
+                "SELECT Seat FROM reservation WHERE `From` = @from AND `To` = @to AND TravelDate = @date AND BookingStatus <> 'Cancelled'", conn);
+            cmd.Parameters.AddWithValue("@from", cmbFrom.Text);
+            cmd.Parameters.AddWithValue("@to", cmbTo.Text);
+            cmd.Parameters.AddWithValue("@date", dtTravelDate.Value.ToString("yyyy-MM-dd"));
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+                booked.AddRange(reader["Seat"].ToString()!.Split(',', StringSplitOptions.RemoveEmptyEntries));
+            return booked;
         }
 
         private void button17_Click(object sender, EventArgs e)
@@ -205,7 +246,7 @@ namespace Airline
             cmbFrom.SelectedIndex = -1;
             cmbTo.SelectedIndex = -1;
 
-            cmbFrom.SelectedIndexChanged += cmbFrom_SelectedIndexChanged;
+            dtTravelDate.ValueChanged += (s, args) => ClearSeats();
 
             panel2.BackColor = Color.FromArgb(165, 255, 255, 255);
             panel2.Visible = true;
@@ -267,7 +308,7 @@ namespace Airline
 
 
 
-            if (firstName == "" || lastName == "" || gender == "" || from == "" || to == "" || from == to || selectedClass == "" || lastPassengerCount == 0)
+            if (firstName == "" || lastName == "" || gender == "" || from == "" || to == "" || from == to || selectedClass == "" || PassengerCount == 0)
             {
                 MessageBox.Show("Please complete all required fields and ensure 'From' and 'To' are different.",
                                 "Missing Information", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -282,19 +323,45 @@ namespace Airline
             }
 
 
-            // Generate PNR
-            currentPNR = lblPNR.Text;
+            if (originalFare <= 0)
+            {
+                MessageBox.Show("There is no flight for this route. Ask the admin to add it under Sector.", "No Fare", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (dtTravelDate.Value.Date < DateTime.Today || (rdoRoundtrip.Checked && dtReturnDate.Value.Date < dtTravelDate.Value.Date))
+            {
+                MessageBox.Show("Travel date cannot be in the past, and the return date cannot be before it.", "Invalid Date", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (selectedSeats.Count != PassengerCount)
+            {
+                MessageBox.Show($"Please select {PassengerCount} seat(s), one for each passenger.", "Seats", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Generate a fresh PNR in case another booking used the one shown
+            currentPNR = GeneratePNR();
+            lblPNR.Text = currentPNR;
 
             try
             {
                 using (MySqlConnection conn = new MySqlConnection(connectionString))
                 {
+                    if (GetBookedSeats().Intersect(selectedSeats).Any())
+                    {
+                        MessageBox.Show("One of your seats was just taken. Please choose again.");
+                        ClearSeats();
+                        return;
+                    }
+
                     conn.Open();
 
                     string query = @"INSERT INTO reservation 
- (PNR, FirstName, LastName, Gender, `From`, `To`, TravelDate, ReturnDate, Class, Fare, Promo, Message, MealPreference, Passenger, Seat, TripType, Contact, BookingStatus)
+ (PNR, FirstName, LastName, Gender, `From`, `To`, TravelDate, ReturnDate, Class, Fare, Promo, Message, MealPreference, Passenger, Seat, TripType, Contact, BookingStatus, UserEmail)
  VALUES 
- (@PNR, @FirstName, @LastName, @Gender, @From, @To, @TravelDate, @ReturnDate, @Class, @Fare, @Promo, @Message, @MealPreference, @Passenger, @Seat, @TripType, @Contact, @BookingStatus)";
+ (@PNR, @FirstName, @LastName, @Gender, @From, @To, @TravelDate, @ReturnDate, @Class, @Fare, @Promo, @Message, @MealPreference, @Passenger, @Seat, @TripType, @Contact, @BookingStatus, @UserEmail)";
 
                     MySqlCommand cmd = new MySqlCommand(query, conn);
 
@@ -319,10 +386,11 @@ namespace Airline
 
                     cmd.Parameters.AddWithValue("@Message", message);
                     cmd.Parameters.AddWithValue("@MealPreference", cbMeal.Text);
-                    cmd.Parameters.AddWithValue("@Passenger", lastPassengerCount);
+                    cmd.Parameters.AddWithValue("@Passenger", PassengerCount);
                     cmd.Parameters.AddWithValue("@Seat", selectedSeats != null ? string.Join(",", selectedSeats) : "");
                     cmd.Parameters.AddWithValue("@Contact", userContact);  // Make sure userContact is set
                     cmd.Parameters.AddWithValue("@TripType", tripType);
+                    cmd.Parameters.AddWithValue("@UserEmail", User.GetUserEmail());
                     cmd.Parameters.AddWithValue("@BookingStatus", "Pending");
 
 
@@ -336,7 +404,7 @@ namespace Airline
 
                 TicketPrint print = new TicketPrint(pnr);
                 print.ShowDialog();
-                this.Hide();
+                btnExit_Click(sender, e); // back to the user menu
             }
             catch (Exception ex)
             {
@@ -394,6 +462,12 @@ namespace Airline
             // Clear fields, including comboboxes
             cmbFrom.Items.Clear();
             cmbTo.Items.Clear();
+            cmbFrom.Items.AddRange(domesticLocations.ToArray());
+            cmbTo.Items.AddRange(domesticLocations.ToArray());
+            cmbPromos.SelectedIndex = -1;
+            originalFare = 0;
+            lastPassengerInfo = new Passenger.PassengerInfo { TotalAdults = 1 };
+            ClearSeats();
 
 
             // Reset DateTimePickers
@@ -404,8 +478,7 @@ namespace Airline
             selectedClass = "";
             foreach (Button btn in new Button[] { btneconomy, btnPremium, btnBusiness, btnFirst })
             {
-                btn.BackColor = SystemColors.Control;
-                btn.ForeColor = Color.Black;
+                Theme.Choose(btn, false);
             }
 
             // Reset currentReservation and currentPNR
@@ -443,19 +516,8 @@ namespace Airline
                 {
                     lastPassengerInfo = newInfo;
 
-                    // ✅ Update fare based on passenger count
-                    int passengerCount = lastPassengerInfo.TotalAdults + lastPassengerInfo.TotalChildren + lastPassengerInfo.TotalInfants;
-
-                    decimal singleFare;
-                    if (decimal.TryParse(txtFare.Text, out singleFare))
-                    {
-                        decimal totalFare = singleFare * passengerCount;
-                        txtFare.Text = totalFare.ToString("F2");
-                    }
-                    else
-                    {
-                        MessageBox.Show("Invalid fare value.");
-                    }
+                    ClearSeats();
+                    UpdateFare();
 
                     // Set green border if changed
                     btnPassenger.FlatStyle = FlatStyle.Flat;
@@ -484,7 +546,10 @@ namespace Airline
 
         private void cmbFrom_SelectedIndexChanged(object sender, EventArgs e)
         {
-            string selectedFrom = cmbFrom.SelectedItem.ToString();
+            string? selectedFrom = cmbFrom.SelectedItem?.ToString();
+            originalFare = 0;
+            txtFare.Clear();
+            ClearSeats();
 
             // Clear and repopulate cmbTo excluding the selected cmbFrom value
             cmbTo.Items.Clear();
@@ -508,9 +573,22 @@ namespace Airline
                 return;
             }
 
-            int passengerCount = lastPassengerInfo.TotalAdults + lastPassengerInfo.TotalChildren + lastPassengerInfo.TotalInfants;
+            if (string.IsNullOrEmpty(cmbFrom.Text) || string.IsNullOrEmpty(cmbTo.Text))
+            {
+                MessageBox.Show("Please choose From and To first.");
+                return;
+            }
 
-            var seatForm = new CheckSeat(passengerCount, selectedClass);
+            var seatForm = new CheckSeat(PassengerCount, selectedClass);
+            try
+            {
+                seatForm.SetBookedSeats(GetBookedSeats());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading booked seats: " + ex.Message);
+                return;
+            }
             seatForm.SetPreSelectedSeats(selectedSeats); // Must be called BEFORE ShowDialog
 
             if (seatForm.ShowDialog() == DialogResult.OK)
@@ -528,10 +606,8 @@ namespace Airline
 
         private void cmbTo_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbFrom.Text != "Select" && cmbTo.Text != "Select")
-            {
-                LoadFareFromDatabase();
-            }
+            ClearSeats();
+            LoadFareFromDatabase();
         }
 
         private void panel2_Paint(object sender, PaintEventArgs e)
@@ -565,17 +641,7 @@ namespace Airline
 
         private void cmbPromos_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbPromos.SelectedValue != null && originalFare > 0)
-            {
-                decimal discount = Convert.ToDecimal(cmbPromos.SelectedValue); // e.g., 10 for 10%
-                decimal discountedFare = originalFare - (originalFare * (discount / 100));
-                txtFare.Text = discountedFare.ToString("0.00");
-            }
-            else
-            {
-                // No promo selected — reset to original
-                txtFare.Text = originalFare.ToString("0.00");
-            }
+            UpdateFare();
         }
 
         private void lblPNR_Click(object sender, EventArgs e)
