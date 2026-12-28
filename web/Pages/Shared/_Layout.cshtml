@@ -12,6 +12,10 @@
     <nav>
         @if (User.Identity?.IsAuthenticated == true)
         {
+            @if (User.IsInRole("ADMIN"))
+            {
+                <a href="/Admin">Admin</a>
+            }
             <a href="/Book">Book a Flight</a>
             <a href="/MyBookings">My Bookings</a>
             <form method="post" asp-page="/Logout"><button class="btn light">Log Out</button></form>

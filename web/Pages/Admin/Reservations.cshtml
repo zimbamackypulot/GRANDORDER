@@ -1,0 +1,53 @@
+@page
+@model Web.Pages.Admin.ReservationsModel
+@{ ViewData["Title"] = "Reservations"; }
+<partial name="_Menu" />
+<div class="card">
+    <h1>@(Model.Status == "Cancelled" ? "Archive (cancelled)" : "Reservations")</h1>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <form method="get" class="filters">
+        <input name="q" value="@Model.Q" placeholder="PNR, name or email" />
+        <select name="status">
+            <option value="">All status</option>
+            @foreach (var s in Web.Pages.Admin.ReservationsModel.Statuses)
+            {
+                <option selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+        <input type="date" name="date" value="@Model.Date" />
+        <button class="btn">Filter</button>
+        <a class="btn light" href="/Admin/Reservations">Clear</a>
+        <a class="btn dark" href="/Admin/Reservations?handler=Csv">Export CSV</a>
+    </form>
+    <div class="table">
+        <table>
+            <tr><th>PNR</th><th>Passenger</th><th>Route</th><th>Date</th><th>Class</th><th>Seats</th><th>Fare</th><th>Contact</th><th>Status</th></tr>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r["PNR"]</td>
+                    <td>@r["FirstName"] @r["LastName"]</td>
+                    <td>@r["From"] → @r["To"]</td>
+                    <td>@r["Travel"]</td>
+                    <td>@r["Class"]</td>
+                    <td>@r["Seat"]</td>
+                    <td>@r["Fare"]</td>
+                    <td>@r["Contact"]</td>
+                    <td>
+                        <form method="post" class="row">
+                            <input type="hidden" name="pnr" value="@r["PNR"]" />
+                            <select name="newStatus">
+                                @foreach (var s in Web.Pages.Admin.ReservationsModel.Statuses)
+                                {
+                                    <option selected="@(s == r["BookingStatus"])">@s</option>
+                                }
+                            </select>
+                            <button class="btn small">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+    @if (Model.Rows.Count == 0) { <p class="muted">Nothing to show.</p> }
+</div>

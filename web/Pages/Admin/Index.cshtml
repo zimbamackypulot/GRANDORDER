@@ -1,0 +1,11 @@
+@page
+@model Web.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Admin"; }
+<partial name="_Menu" />
+<h1>Dashboard</h1>
+<div class="grid four">
+    @foreach (var (caption, value) in Model.Stats)
+    {
+        <div class="card stat"><span class="muted">@caption</span><strong>@value</strong></div>
+    }
+</div>

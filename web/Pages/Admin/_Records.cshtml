@@ -1,0 +1,65 @@
+@model Web.Pages.Admin.RecordsModel
+<partial name="_Menu" />
+<div class="card">
+    <h1>@Model.Heading</h1>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <form method="post" class="grid two">
+        <input type="hidden" name="original" value="@Model.Editing" />
+        @foreach (var f in Model.Fields)
+        {
+            var value = Model.Values.GetValueOrDefault(f.Name, "");
+            <label>
+                @f.Label
+                @if (f.Type == "days")
+                {
+                    <span class="days">
+                        @foreach (var day in f.Options)
+                        {
+                            <span><input type="checkbox" name="@f.Name" value="@day" checked="@value.Contains(day)" /> @day.Substring(0, 3)</span>
+                        }
+                    </span>
+                }
+                else if (f.Options != null)
+                {
+                    <select name="@f.Name">
+                        <option value="">Choose</option>
+                        @foreach (var o in f.Options)
+                        {
+                            <option selected="@(o == value)">@o</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="@f.Type" step="any" name="@f.Name" value="@value" maxlength="@f.Max"
+                           readonly="@(Model.Editing != null && f.Name == Model.Key)" />
+                }
+            </label>
+        }
+        <div class="row">
+            <button class="btn">@(Model.Editing == null ? "Add" : "Save changes")</button>
+            <a class="btn light" asp-page="@ViewContext.RouteData.Values["page"]">Clear</a>
+        </div>
+    </form>
+    <div class="table">
+        <table>
+            <tr>
+                @foreach (var f in Model.Fields) { <th>@f.Label</th> }
+                <th></th>
+            </tr>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    @foreach (var f in Model.Fields) { <td>@r[f.Name]</td> }
+                    <td class="row">
+                        <a class="btn small" asp-page="@ViewContext.RouteData.Values["page"]" asp-route-edit="@r[Model.Key]">Edit</a>
+                        <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Delete this record?')">
+                            <input type="hidden" name="id" value="@r[Model.Key]" />
+                            <button class="btn danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>

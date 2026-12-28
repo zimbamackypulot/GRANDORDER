@@ -20,9 +20,11 @@ builder.Services.AddRazorPages(options =>
 {
     foreach (string page in new[] { "/Book", "/Seats", "/Ticket", "/MyBookings" })
         options.Conventions.AuthorizePage(page);
+    options.Conventions.AuthorizeFolder("/Admin", "admin");
 });
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => options.LoginPath = "/Login");
+    .AddCookie(options => options.LoginPath = options.AccessDeniedPath = "/Login");
+builder.Services.AddAuthorizationBuilder().AddPolicy("admin", policy => policy.RequireRole("ADMIN"));
 
 // The container's disk is thrown away, so the cookie keys live in the database.
 builder.Services.AddDataProtection().SetApplicationName("grandorder");

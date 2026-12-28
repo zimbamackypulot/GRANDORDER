@@ -38,6 +38,6 @@ public class LoginModel : PageModel
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
         // only ever return to a page on this site
-        return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/MyBookings");
+        return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : user["Role"] == "ADMIN" ? "/Admin" : "/MyBookings");
     }
 }

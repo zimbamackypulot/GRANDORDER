@@ -51,4 +51,14 @@ th, td { padding: 10px; border-bottom: 1px solid var(--soft); white-space: nowra
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
 dt { font-size: 11px; text-transform: uppercase; color: var(--muted); }
 dd { margin: 0; font-weight: 700; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tabs a { background: #fff; border-radius: 8px; padding: 8px 16px; text-decoration: none; font-weight: 600; box-shadow: 0 1px 3px #0f172a14; }
+.stat { display: flex; flex-direction: column; }
+.stat strong { font-size: 26px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filters input, .filters select, .row select { width: auto; }
+.row { display: flex; gap: 8px; align-items: center; }
+.btn.small { padding: 6px 14px; }
+.days { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink); font-weight: 400; }
+.days input { width: auto; }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
