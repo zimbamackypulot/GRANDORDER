@@ -2,6 +2,31 @@
 
 Report for [issue #1, "create details"](https://github.com/zimbamackypulot/GRANDORDER/issues/1).
 
+## Developers
+
+As listed on the About Us screen of the application:
+
+- Antiojo, Axel John I.
+- Bañez, Edrian Christopher
+- Dizon, Aina B.
+- Galang, Prince Jezreel T.
+- Ignacio, Cyrel Dwight G.
+
+## Tech stack
+
+| Area | Desktop app | Website |
+|---|---|---|
+| Language | C# | C#, HTML, CSS, a little JavaScript |
+| Framework | .NET 9, Windows Forms | .NET 9, ASP.NET Core Razor Pages |
+| Database | MySQL / MariaDB (XAMPP) | TiDB Cloud Starter (MySQL-compatible) |
+| Database library | MySql.Data 9.3.0 | MySql.Data 9.3.0 |
+| Email | Gmail SMTP (`System.Net.Mail`) | Gmail SMTP (`System.Net.Mail`) |
+| Login | PBKDF2 password hashes | PBKDF2 password hashes, cookie authentication |
+| AI | none | Anthropic C# SDK 13.25.0 (optional) |
+| Hosting | Windows PC | Vercel (Docker container) |
+
+Source control: Git and GitHub.
+
 ## 1. Overview
 
 Grand Order Airline is an airline reservation system made as a school project. Visitors search flights,
@@ -110,14 +135,43 @@ See the [README](../README.md) for details.
 | `GMAIL_APP_PASSWORD` | Gmail App Password for that address |
 | `ANTHROPIC_API_KEY` | Optional, for AI answers in the assistant |
 
-## 8. Testing
+## 8. Testing results
 
-Website features were tested by script on a local database with a stand-in mail server: registration, login,
-booking, admin pages, check-in, reports and security checks. The live site was checked for page loading,
-flight search, the assistant's built-in answers, security headers and a wrong-password login.
+Tests were run on 28 December 2026 by script, on a local test database with a stand-in mail server.
+Each number is the result of the last run of that group.
 
-**Not yet tested:** booking and receiving a real email on the live site, AI answers with a real key,
-printing on a real printer, and the desktop app on a second computer.
+### Desktop app
+
+| Test group | Covers | Result |
+|---|---|---|
+| Screen flow | Sign-up, admin and customer login, admin saving, booking with a seat, ticket status | 19 / 19 passed |
+| Accounts | Login by role, email code, wrong code, password reset, Gmail-only rule, show password | 18 / 18 passed |
+| Landing page and new features | Flight search, navigation, booking, cancelling, profile, CSV export, auto-refresh, totals | 18 / 18 passed |
+
+### Website
+
+| Test group | Covers | Result |
+|---|---|---|
+| Core flow | Landing page, registration, login, seat map, booking, double booking, ownership, password reset | 25 / 25 passed |
+| Admin | Access control, dashboard, reservations, CSV export, sectors, promos, airlines | 16 / 16 passed |
+| Assistant, schedule, profile | Built-in answers, AI request (stand-in AI server), profile changes | 12 / 12 passed |
+| E-ticket, check-in, reports | Emails, check-in rules, boarding pass, sales report, customer list | 12 / 12 passed |
+| Security | Headers, caching, password rule, session ending, lockout, rate limit | 9 / 9 passed |
+
+The core flow, admin and assistant groups were run before the security changes and were not run again after them.
+The e-ticket, check-in and reports group was run again after them and passed.
+
+### Checks on the live website
+- Pages load, and private pages ask for a login
+- Flight search and the assistant's built-in answer return the right route and fare
+- Security headers are sent, and a wrong password is refused
+
+### Not yet tested
+- Booking and receiving a real email on the live website
+- AI answers with a real API key
+- Printing on a real printer
+- The desktop app on a second computer
+- The desktop city lists, changed after the desktop tests
 
 ## 9. Known limitations
 
