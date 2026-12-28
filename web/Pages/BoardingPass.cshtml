@@ -1,0 +1,20 @@
+@page
+@model BoardingPassModel
+@{ ViewData["Title"] = "Boarding Pass"; var t = Model.Row; }
+<article class="card medium">
+    <div class="ticket-head">
+        <strong>BOARDING PASS · GRAND ORDER AIRLINE</strong>
+        <span>PNR @t["PNR"]</span>
+    </div>
+    <p class="route">@t["From"] ✈ @t["To"]</p>
+    <dl>
+        <div><dt>Passenger</dt><dd>@t["FirstName"] @t["LastName"]</dd></div>
+        <div><dt>Travel date</dt><dd>@t["Travel"]</dd></div>
+        <div><dt>Class</dt><dd>@t["Class"]</dd></div>
+        <div><dt>Seats</dt><dd>@t["Seat"]</dd></div>
+        <div><dt>Passengers</dt><dd>@t["Passenger"]</dd></div>
+        <div><dt>Meal</dt><dd>@(t["MealPreference"] == "" ? "-" : t["MealPreference"])</dd></div>
+    </dl>
+    <p class="muted">School project sample. Not valid for real travel.</p>
+    <p class="no-print"><button class="btn" onclick="window.print()">Print Boarding Pass</button> <a href="/MyBookings">My Bookings</a></p>
+</article>

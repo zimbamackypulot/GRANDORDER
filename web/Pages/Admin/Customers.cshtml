@@ -1,0 +1,23 @@
+@page
+@model Web.Pages.Admin.CustomersModel
+@{ ViewData["Title"] = "Customers"; }
+<partial name="_Tabs" />
+<div class="card">
+    <h1>Customers</h1>
+    <div class="table">
+        <table>
+            <tr><th>Name</th><th>Email</th><th>Contact</th><th>Bookings</th><th>Total (PHP)</th></tr>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r["FullName"]</td>
+                    <td><a href="/Admin/Reservations?q=@Uri.EscapeDataString(r["Email"])">@r["Email"]</a></td>
+                    <td>@r["ContactNumber"]</td>
+                    <td>@r["Bookings"]</td>
+                    <td>@r["Total"]</td>
+                </tr>
+            }
+        </table>
+    </div>
+    @if (Model.Rows.Count == 0) { <p class="muted">No customers yet.</p> }
+</div>

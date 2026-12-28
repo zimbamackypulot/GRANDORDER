@@ -24,7 +24,7 @@ public class SeatsModel : PageModel
         Promos = Db.Rows("SELECT promo_name, discount FROM promos ORDER BY promo_name");
     }
 
-    public IActionResult OnPost(string[] seats, string firstName, string lastName, string gender, string meal, string message, string promo)
+    public async Task<IActionResult> OnPost(string[] seats, string firstName, string lastName, string gender, string meal, string message, string promo)
     {
         Load();
         if (Fare == 0) return Page();
@@ -49,6 +49,10 @@ public class SeatsModel : PageModel
             Taken = Bookings.Taken(Trip);
             return Page();
         }
+        await Codes.Notify(User.Identity.Name, $"Your e-ticket {pnr} - Grand Order Airline",
+            $"Booking received.\n\nPNR: {pnr}\nPassenger: {firstName.Trim()} {lastName.Trim()}\nRoute: {Trip.From} to {Trip.To}\n" +
+            $"Date: {Trip.Date:yyyy-MM-dd}\nClass: {Trip.Class}\nSeats: {string.Join(", ", seats)}\nTotal: PHP {total:N2}\n" +
+            $"Status: Pending\n\nView your ticket: {Request.Scheme}://{Request.Host}/Ticket?pnr={pnr}");
         return RedirectToPage("/Ticket", new { pnr });
     }
 }

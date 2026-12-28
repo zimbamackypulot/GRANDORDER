@@ -91,4 +91,8 @@ a.stat:hover, a.stat:focus-visible { box-shadow: 0 6px 18px #0f172a29; transform
 .answer { background: var(--bg); border-radius: 10px; padding: 14px 16px; margin-top: 16px; }
 .answer p { white-space: pre-line; margin: 6px 0 0; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
+.route { font-size: 26px; font-weight: 700; margin: 16px 0 0; }
+.bar { display: grid; grid-template-columns: minmax(110px, 180px) 1fr minmax(120px, auto); gap: 10px; align-items: center; margin-bottom: 6px; }
+.bar i { display: block; height: 14px; border-radius: 4px; background: var(--blue); }
+.bar b { font-size: 13px; }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

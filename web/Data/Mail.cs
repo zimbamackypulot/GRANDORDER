@@ -44,6 +44,22 @@ public static class Codes
 
     private static string Hash(string code) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));
 
+    /// <summary>Sends a notice about a booking. A mail problem never undoes the booking.</summary>
+    public static async Task<bool> Notify(string to, string subject, string body)
+    {
+        if (string.IsNullOrEmpty(to) || !to.Contains('@')) return false;
+        try
+        {
+            await Mail(to, subject, body);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Booking email not sent: " + ex.Message);
+            return false;
+        }
+    }
+
     private static async Task Mail(string to, string subject, string body)
     {
         string user = Environment.GetEnvironmentVariable("GMAIL_USER");

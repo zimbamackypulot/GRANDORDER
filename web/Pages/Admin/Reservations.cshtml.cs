@@ -17,7 +17,7 @@ public class ReservationsModel : PageModel
 
     public void OnGet(string q, string status, string date) => Load(q, status, date);
 
-    public IActionResult OnPost(string pnr, string newStatus, string q, string status, string date)
+    public async Task<IActionResult> OnPost(string pnr, string newStatus, string q, string status, string date)
     {
         if (!Statuses.Contains(newStatus)) return BadRequest();
 
@@ -37,6 +37,10 @@ public class ReservationsModel : PageModel
         }
 
         Db.Run("UPDATE reservation SET BookingStatus = @s WHERE PNR = @p", ("@s", newStatus), ("@p", pnr));
+        if (newStatus != row["BookingStatus"] && newStatus != "Pending")
+            await Codes.Notify(row["UserEmail"], $"Booking {pnr} is {newStatus} - Grand Order Airline",
+                $"Your booking {pnr} ({row["From"]} to {row["To"]}, {row["Travel"]}) is now {newStatus}." +
+                (newStatus == "Confirmed" ? $"\n\nOnline check-in opens 2 days before your flight: {Request.Scheme}://{Request.Host}/Ticket?pnr={pnr}" : ""));
         return RedirectToPage(new { q, status, date });
     }
 

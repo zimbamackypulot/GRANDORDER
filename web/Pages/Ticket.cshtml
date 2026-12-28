@@ -19,5 +19,19 @@
         <div><dt>Total fare (PHP)</dt><dd>@t["Fare"]</dd></div>
         <div><dt>Status</dt><dd>@t["BookingStatus"]</dd></div>
     </dl>
+    <div class="no-print">
+        @if (Model.CanCheckIn)
+        {
+            <form method="post"><input type="hidden" name="pnr" value="@t["PNR"]" /><button class="btn">Check In Online</button></form>
+        }
+        else if (Model.CheckedIn && t["BookingStatus"] == "Confirmed")
+        {
+            <a class="btn" asp-page="/BoardingPass" asp-route-pnr="@t["PNR"]">View Boarding Pass</a>
+        }
+        else if (t["BookingStatus"] != "Cancelled")
+        {
+            <p class="muted">Online check-in opens 2 days before the flight, once the booking is Confirmed.</p>
+        }
+    </div>
     <p class="no-print"><button class="btn" onclick="window.print()">Print Ticket</button> <a href="/MyBookings">My Bookings</a></p>
 </article>

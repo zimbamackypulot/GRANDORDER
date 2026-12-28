@@ -77,6 +77,12 @@ public static class Db
                           "Purpose VARCHAR(10) NOT NULL, CodeHash CHAR(64) NOT NULL, Payload TEXT, Tries INT NOT NULL DEFAULT 0, " +
                           "Created DATETIME NOT NULL)").ExecuteNonQuery();
             Command(conn, "CREATE TABLE IF NOT EXISTS web_keys (Id INT AUTO_INCREMENT PRIMARY KEY, Xml TEXT NOT NULL)").ExecuteNonQuery();
+
+            using var column = Command(conn,
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = @db " +
+                "AND table_name = 'reservation' AND column_name = 'CheckedIn'", ("@db", database));
+            if (Convert.ToInt32(column.ExecuteScalar()) == 0)
+                Command(conn, "ALTER TABLE reservation ADD COLUMN CheckedIn DATETIME NULL").ExecuteNonQuery();
             ready = true;
         }
         finally

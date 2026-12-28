@@ -18,7 +18,7 @@ builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddRazorPages(options =>
 {
-    foreach (string page in new[] { "/Book", "/Seats", "/Ticket", "/MyBookings", "/Profile" })
+    foreach (string page in new[] { "/Book", "/Seats", "/Ticket", "/MyBookings", "/Profile", "/BoardingPass" })
         options.Conventions.AuthorizePage(page);
     options.Conventions.AuthorizeFolder("/Admin", "admin");
 });
