@@ -1,11 +1,42 @@
 @page
 @model Web.Pages.Admin.IndexModel
-@{ ViewData["Title"] = "Admin"; }
-<partial name="_Menu" />
-<h1>Dashboard</h1>
-<div class="grid four">
-    @foreach (var (caption, value) in Model.Stats)
-    {
-        <div class="card stat"><span class="muted">@caption</span><strong>@value</strong></div>
-    }
+@{
+    ViewData["Title"] = "Admin";
+    ViewData["Bare"] = true; // the banner takes the place of the menu, as in the desktop app
+}
+<header class="banner">
+    <div class="wrap">
+        <div class="banner-top">
+            <strong>GRAND ORDER AIRLINE</strong>
+            <form method="post" asp-page="/Logout"><button class="btn danger">Log Out</button></form>
+        </div>
+        <h1>Admin Dashboard</h1>
+        <p>Manage airlines, routes, promos and reservations.</p>
+    </div>
+</header>
+<div class="wrap">
+    <div class="grid stats">
+        @foreach (var (caption, value) in Model.Stats)
+        {
+            <div class="card stat"><span>@caption</span><strong>@value</strong></div>
+        }
+    </div>
+    <div class="grid tiles">
+        @foreach (var tile in new[]
+        {
+            ("Airlines", "Aircraft types and seat counts", "/Admin/Airlines"),
+            ("Sectors", "Routes, flight days and fares", "/Admin/Sectors"),
+            ("Promos", "Discounts offered to customers", "/Admin/Promos"),
+            ("Reservations", "Search and update bookings", "/Admin/Reservations"),
+            ("Archive", "Cancelled reservations", "/Admin/Reservations?status=Cancelled"),
+            ("Export Report", "Save all reservations to Excel (CSV)", "/Admin/Reservations?handler=Csv"),
+        })
+        {
+            <div class="card">
+                <h3>@tile.Item1</h3>
+                <p class="muted">@tile.Item2</p>
+                <a class="btn small" href="@tile.Item3">Open →</a>
+            </div>
+        }
+    </div>
 </div>

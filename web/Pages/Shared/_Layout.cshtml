@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+@{ bool bare = ViewData["Bare"] is true; }
+@if (!bare)
+{
 <header class="nav">
     <a class="brand" href="/">✈ GRAND ORDER</a>
     <partial name="_Menu" />
@@ -26,6 +29,7 @@
         }
     </nav>
 </header>
-<main>@RenderBody()</main>
+}
+<main class="@(bare ? "full" : null)">@RenderBody()</main>
 </body>
 </html>

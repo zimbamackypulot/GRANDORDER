@@ -69,4 +69,16 @@ dd { margin: 0; font-weight: 700; }
 .drop:hover > div, .drop:focus-within > div { display: block; }
 .drop > div a { display: block; color: var(--ink); padding: 8px 12px; border-radius: 6px; }
 .drop > div a:hover { background: var(--bg); }
+main.full { max-width: none; padding: 0 0 32px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+.banner { color: #fff; padding: 24px 0 28px; margin-bottom: 24px; background: linear-gradient(#0f172a80, #0f172a80), url("/img/hero.jpg") center/cover; }
+.banner-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+.banner-top strong { color: var(--amber); }
+.banner h1 { font-size: clamp(28px, 4vw, 38px); }
+.banner p { margin: 0; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stats .stat { border-left: 5px solid var(--blue); padding: 16px 18px; }
+.stats span { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.tiles p { font-size: 13px; margin: 0 0 12px; }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
