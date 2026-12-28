@@ -1,7 +1,7 @@
 @page
 @model Web.Pages.Admin.ReservationsModel
 @{ ViewData["Title"] = "Reservations"; }
-<partial name="_Menu" />
+<partial name="_Tabs" />
 <div class="card">
     <h1>@(Model.Status == "Cancelled" ? "Archive (cancelled)" : "Reservations")</h1>
     @if (Model.Message != null) { <p class="alert">@Model.Message</p> }

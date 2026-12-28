@@ -81,4 +81,7 @@ main.full { max-width: none; padding: 0 0 32px; }
 .stats span { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
 .tiles { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .tiles p { font-size: 13px; margin: 0 0 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand img { width: 34px; height: 34px; }
+.stats .stat strong { font-size: 22px; }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
