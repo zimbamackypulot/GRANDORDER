@@ -32,5 +32,9 @@
 </header>
 }
 <main class="@(bare ? "full" : null)">@RenderBody()</main>
+@if (!bare && ViewContext.RouteData.Values["page"] as string != "/Assistant")
+{
+    <a class="btn chat no-print" href="/Assistant">💬 Ask</a>
+}
 </body>
 </html>

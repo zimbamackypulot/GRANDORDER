@@ -1,12 +1,12 @@
 @{
     var menu = new (string Title, string Href, (string Text, string Href)[] Links)[]
     {
-        ("Book", "/#search", [("Find a flight", "/#search"), ("Book a flight", "/Book")]),
+        ("Book", "/#search", [("Find a flight", "/#search"), ("Book a flight", "/Book"), ("Flight schedule", "/Schedule")]),
         ("Explore", "/#places", [("Places to discover", "/#places"), ("Promos", "/#promos")]),
-        ("Manage", "/MyBookings", [("My bookings", "/MyBookings"), ("Reset password", "/Forgot")]),
+        ("Manage", "/MyBookings", [("My bookings", "/MyBookings"), ("My profile", "/Profile"), ("Reset password", "/Forgot")]),
         ("Prepare", "/Prepare", [("Before you fly", "/Prepare")]),
         ("Grand Miles", "/Miles", [("My miles", "/Miles")]),
-        ("Help", "/Help", [("Questions and answers", "/Help")]),
+        ("Help", "/Help", [("Questions and answers", "/Help"), ("Ask the assistant", "/Assistant")]),
     };
 }
 <nav class="menu">

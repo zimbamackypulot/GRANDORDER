@@ -1,0 +1,19 @@
+@page
+@model ScheduleModel
+@{ ViewData["Title"] = "Flight Schedule"; }
+<div class="card">
+    <h1>Flight Schedule</h1>
+    <div class="table">
+        <table>
+            <tr><th>From</th><th>To</th><th>Flight days</th><th>Economy</th><th>Premium</th><th>Business</th><th>First</th></tr>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@r["Source"]</td><td>@r["Destination"]</td><td>@r["Weekday"]</td>
+                    <td>@r["EconomyClassFare"]</td><td>@r["PremiumClassFare"]</td><td>@r["BusinessClassFare"]</td><td>@r["FirstClassFare"]</td>
+                </tr>
+            }
+        </table>
+    </div>
+    <p><a class="btn" href="/Book">Book a Flight →</a></p>
+</div>

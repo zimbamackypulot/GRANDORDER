@@ -1,0 +1,15 @@
+@page
+@model ProfileModel
+@{ ViewData["Title"] = "My Profile"; }
+<div class="card narrow">
+    <h1>My Profile</h1>
+    <p class="muted">@User.Identity.Name</p>
+    @if (Model.Message != null) { <p class="alert">@Model.Message</p> }
+    <form method="post" class="stack">
+        <label>Full name <input name="fullName" value="@Model.FullName" maxlength="100" required /></label>
+        <label>Contact number <input name="contact" value="@Model.Contact" maxlength="30" required /></label>
+        <label>New password (leave blank to keep) <input type="password" name="newPassword" autocomplete="new-password" /></label>
+        <label>Current password <input type="password" name="current" autocomplete="current-password" required /></label>
+        <button class="btn">Save</button>
+    </form>
+</div>

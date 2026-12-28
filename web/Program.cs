@@ -18,7 +18,7 @@ builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddRazorPages(options =>
 {
-    foreach (string page in new[] { "/Book", "/Seats", "/Ticket", "/MyBookings" })
+    foreach (string page in new[] { "/Book", "/Seats", "/Ticket", "/MyBookings", "/Profile" })
         options.Conventions.AuthorizePage(page);
     options.Conventions.AuthorizeFolder("/Admin", "admin");
 });
@@ -38,7 +38,7 @@ builder.Services.AddRateLimiter(options =>
     {
         string path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
         bool sensitive = HttpMethods.IsPost(context.Request.Method) &&
-                         (path is "/login" or "/register" or "/verify" or "/forgot" or "/reset");
+                         (path is "/login" or "/register" or "/verify" or "/forgot" or "/reset" or "/assistant" or "/profile");
         if (!sensitive) return RateLimitPartition.GetNoLimiter("open");
         string ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return RateLimitPartition.GetFixedWindowLimiter(ip,

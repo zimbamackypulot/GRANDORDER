@@ -1,0 +1,26 @@
+@page
+@model AssistantModel
+@{ ViewData["Title"] = "Ask Grand Order"; }
+<div class="card medium">
+    <h1>Ask Grand Order</h1>
+    <p class="muted">Ask about flights, fares, promos or booking, in English or Filipino.</p>
+    <form method="post" class="ask">
+        <input name="question" value="@Model.Question" maxlength="300" placeholder="e.g. Magkano Manila to Cebu?" required />
+        <button class="btn">Ask</button>
+    </form>
+    @if (Model.Answer != null)
+    {
+        <div class="answer">
+            <strong>@(Model.FromAi ? "AI answer" : "Quick answer")</strong>
+            <p>@Model.Answer</p>
+        </div>
+        @if (Model.FromAi)
+        {
+            <p class="muted">AI can make mistakes. Check fares on the Flight Schedule.</p>
+        }
+    }
+    @if (User.Identity?.IsAuthenticated != true && Web.Data.Assistant.HasKey)
+    {
+        <p class="muted"><a href="/Login?returnUrl=%2FAssistant">Log in</a> to get AI answers.</p>
+    }
+</div>
