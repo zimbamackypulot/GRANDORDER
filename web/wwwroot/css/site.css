@@ -84,4 +84,6 @@ main.full { max-width: none; padding: 0 0 32px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand img { width: 34px; height: 34px; }
 .stats .stat strong { font-size: 22px; }
+a.stat { color: var(--ink); text-decoration: none; }
+a.stat:hover, a.stat:focus-visible { box-shadow: 0 6px 18px #0f172a29; transform: translateY(-2px); }
 @media print { .nav, .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } .ticket-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

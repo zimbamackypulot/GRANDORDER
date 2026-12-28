@@ -18,7 +18,8 @@
     <div class="grid stats">
         @foreach (var (caption, value) in Model.Stats)
         {
-            <div class="card stat"><span>@caption</span><strong>@value</strong></div>
+            var status = caption is "Pending" or "Confirmed" ? caption : null;
+            <a class="card stat" href="/Admin/Reservations@(status == null ? "" : "?status=" + status)"><span>@caption</span><strong>@value</strong></a>
         }
     </div>
     <div class="grid tiles">
